@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osaka Sunny Shopping Tour Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --gold:#f59e0b;
+  --pink:#fb7185;
+  --mint:#2dd4bf;
+  --blue:#60a5fa;
+  --violet:#a78bfa;
+  --panel:rgba(255,255,255,.94);
+  --line:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  color:white;
+  background:
+    radial-gradient(circle at 8% 8%,rgba(245,158,11,.24),transparent 30%),
+    radial-gradient(circle at 88% 8%,rgba(251,113,133,.22),transparent 32%),
+    radial-gradient(circle at 70% 92%,rgba(45,212,191,.18),transparent 28%),
+    linear-gradient(135deg,#101014,#171827 52%,#101828);
+}
+.hero{
+  padding:24px 18px 16px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.62);
+  font-size:11px;
+  margin-bottom:8px;
+}
+h1{
+  margin:0;
+  font-size:clamp(26px,6vw,46px);
+  line-height:1.05;
+  font-weight:880;
+}
+.lead{
+  margin:10px 0 16px;
+  max-width:850px;
+  color:rgba(255,255,255,.78);
+  line-height:1.55;
+  font-size:14px;
+}
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+button{
+  border:1px solid rgba(255,255,255,.28);
+  color:white;
+  background:rgba(255,255,255,.09);
+  padding:10px 13px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  backdrop-filter:blur(12px);
+}
+button.active{
+  background:white;
+  color:#111827;
+  border-color:white;
+}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(330px,.75fr);
+  gap:14px;
+  padding:14px;
+}
+#map{
+  min-height:68vh;
+  height:calc(100vh - 205px);
+  border-radius:24px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  box-shadow:0 24px 70px rgba(0,0,0,.35);
+}
+.side{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:calc(100vh - 205px);
+  overflow:auto;
+  padding-right:2px;
+}
+.recommend{
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08));
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  backdrop-filter:blur(20px);
+}
+.recommend h2{
+  margin:0 0 6px;
+  font-size:17px;
+}
+.recommend .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:9px 0 10px;
+}
+.pill{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.16);
+  padding:7px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+.recommend p{
+  margin:0;
+  color:rgba(255,255,255,.76);
+  font-size:13px;
+  line-height:1.55;
+}
+.route{
+  margin-top:10px;
+  display:grid;
+  gap:8px;
+}
+.route div{
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:14px;
+  padding:9px 10px;
+  font-size:13px;
+  line-height:1.45;
+}
+.cards{
+  display:grid;
+  gap:10px;
+}
+.card{
+  background:var(--panel);
+  color:#111827;
+  border-radius:20px;
+  padding:14px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.2);
+}
+.topline{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:flex-start;
+}
+.card h3{
+  margin:0;
+  font-size:16px;
+}
+.tag{
+  flex:0 0 auto;
+  font-size:11px;
+  font-weight:850;
+  padding:5px 8px;
+  border-radius:999px;
+  color:white;
+  background:#111827;
+}
+.desc{
+  margin:8px 0 10px;
+  color:#374151;
+  line-height:1.5;
+  font-size:13px;
+}
+.mini{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.mini div{
+  background:#f3f4f6;
+  padding:8px;
+  border-radius:12px;
+  font-size:12px;
+  color:#374151;
+}
+.mini b{
+  display:block;
+  color:#111827;
+  margin-bottom:2px;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.tip{
+  font-size:12.5px;
+  line-height:1.5;
+  color:#4b5563;
+  border-left:3px solid #d1d5db;
+  padding-left:9px;
+  margin-bottom:10px;
+}
+.card a{
+  display:inline-flex;
+  text-decoration:none;
+  color:#111827;
+  background:#e5e7eb;
+  padding:8px 10px;
+  border-radius:999px;
+  font-weight:850;
+  font-size:12px;
+}
+.leaflet-popup-content-wrapper{border-radius:18px}
+.popup-title{font-weight:850;font-size:15px}
+.popup-meta{color:#4b5563;line-height:1.5;margin-top:6px}
+.popup-link{display:inline-block;margin-top:8px;color:#0b57d0;font-weight:750}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr;padding:10px}
+  #map{height:58vh;min-height:440px;border-radius:20px}
+  .side{max-height:none;overflow:visible}
+  .hero{padding:18px 14px 12px}
+}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="eyebrow">Osaka Sunny Shopping Travel Map</div>
+  <h1>Osaka Shopping Routes<br>for Sunny Days</h1>
+  <p class="lead">A stylish English map for sunny-day shopping routes in Osaka. Switch between retro streets, design areas, subculture districts, and bargain shopping spots.</p>
+  <div class="toolbar" id="toolbar">
+    <button class="active" data-plan="all">All Plans</button>
+    <button data-plan="plan1">Nakazakicho</button>
+    <button data-plan="plan2">Karahori</button>
+    <button data-plan="plan3">Horie Design</button>
+    <button data-plan="plan4">Nipponbashi</button>
+    <button data-plan="plan5">Semba Center</button>
+  </div>
+</section>
+<main class="layout">
+  <div id="map"></div>
+  <aside class="side">
+    <section class="recommend">
+      <h2 id="recTitle">All Sunny Shopping Routes</h2>
+      <div class="meta">
+        <span class="pill" id="recTime">5 plans</span>
+        <span class="pill" id="recBudget">Choose by style</span>
+      </div>
+      <p id="recText">Use the full map to compare shopping moods: Nakazakicho for retro handmade goods, Karahori for local nostalgia, Horie for design and select shops, Nipponbashi for subculture, and Semba for bargain hunting.</p>
+      <div class="route" id="routeBox"></div>
+    </section>
+    <section class="cards" id="cards"></section>
+  </aside>
+</main>
+<script>
+const plans = [{"id": "plan1", "title": "Sunny Shopping Plan 1", "subtitle": "Nakazakicho Retro & Handmade Walk", "total_time": "Approx. 3–4 hours", "total_budget": "Approx. ¥3,000–¥15,000", "mood": "Retro, indie, handmade, slow-shopping", "how": "Walk slowly through renovated old houses, small vintage stores, handmade shops, and cozy lifestyle boutiques. This area is best for discovering unique pieces rather than rushing through big stores.", "spots": [{"name": "Nakazakicho", "lat": 34.706137, "lng": 135.505986, "vibe": "A retro neighborhood filled with renovated old houses, lifestyle goods shops, vintage clothing stores, and handmade boutiques.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥3,000–¥15,000", "tip": "Start with a relaxed walk, then choose a café as your base. This area rewards slow exploration and small discoveries.", "google": "Nakazakicho Osaka vintage shops"}]}, {"id": "plan2", "title": "Sunny Shopping Plan 2", "subtitle": "Karahori Retro Market Street", "total_time": "Approx. 2–3 hours", "total_budget": "Approx. ¥2,000–¥10,000", "mood": "Showa retro, local, nostalgic, traditional", "how": "Explore a nostalgic shopping street with ceramics, Japanese goods, old-style local shops, and quiet Osaka neighborhood charm.", "spots": [{"name": "Karahori Shopping Street", "lat": 34.675201, "lng": 135.513015, "vibe": "A Showa-retro shopping street where you can browse ceramics, Japanese lifestyle goods, and traditional local shops.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥2,000–¥10,000", "tip": "Look for tableware, small Japanese goods, and nostalgic storefronts. It is ideal for people who like quiet, local shopping.", "google": "Karahori Shopping Street Osaka"}]}, {"id": "plan3", "title": "Sunny Shopping Plan 3", "subtitle": "Horie Design & Select Shop Tour", "total_time": "Approx. 4–5 hours", "total_budget": "Approx. ¥5,000–¥30,000", "mood": "Trendy, design-conscious, stylish, urban", "how": "Spend half a day around Minami-Horie and Kita-Horie, where interior shops, select shops, fashion stores, and stylish cafés are concentrated.", "spots": [{"name": "Minami-Horie", "lat": 34.670057, "lng": 135.494581, "vibe": "A stylish area known for interior shops, select shops, fashion boutiques, and design-focused stores.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥3,000–¥20,000", "tip": "Best for interior goods, fashion accessories, and design stores. Walk with enough time to browse slowly.", "google": "Minami Horie Osaka shopping"}, {"name": "Kita-Horie", "lat": 34.67409, "lng": 135.496109, "vibe": "A refined shopping area with select shops, lifestyle stores, cafés, and a calm urban mood.", "time": "Approx. 2 hours", "budget": "Approx. ¥2,000–¥10,000", "tip": "Pair it with Minami-Horie. It works well for a more mature, less crowded shopping route.", "google": "Kita Horie Osaka shopping"}]}, {"id": "plan4", "title": "Sunny Shopping Plan 4", "subtitle": "Osaka Nipponbashi Subculture Hunt", "total_time": "Approx. 3–5 hours", "total_budget": "Approx. ¥3,000–¥30,000", "mood": "Anime, games, figures, electronics, subculture", "how": "Dive into Osaka’s subculture district for anime goods, game shops, figures, trading cards, electronics, and hobby stores.", "spots": [{"name": "Osaka Nipponbashi / Den Den Town", "lat": 34.660742, "lng": 135.505248, "vibe": "A popular area for anime, games, figures, electronic parts, hobby shops, and subculture shopping.", "time": "Approx. 3–5 hours", "budget": "Approx. ¥3,000–¥30,000", "tip": "Make a wish list first. It is easy to spend more than planned if you like anime, games, or collectibles.", "google": "Nipponbashi Den Den Town Osaka"}]}, {"id": "plan5", "title": "Sunny Shopping Plan 5", "subtitle": "Semba Center Building Bargain Walk", "total_time": "Approx. 3–4 hours", "total_budget": "Approx. ¥5,000–¥20,000", "mood": "Wholesale, bargain, local, practical", "how": "Explore a long wholesale-style shopping complex where you can find apparel, accessories, fabrics, goods, and unexpected bargains.", "spots": [{"name": "Semba Center Building", "lat": 34.681102, "lng": 135.503836, "vibe": "A wholesale-style shopping complex where you can find bargain apparel, accessories, fabrics, and lifestyle goods.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥5,000–¥20,000", "tip": "Go with a treasure-hunt mindset. The fun is finding affordable pieces and unexpected items.", "google": "Semba Center Building Osaka"}]}];
+const allSpots = [{"name": "Nakazakicho", "lat": 34.706137, "lng": 135.505986, "vibe": "A retro neighborhood filled with renovated old houses, lifestyle goods shops, vintage clothing stores, and handmade boutiques.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥3,000–¥15,000", "tip": "Start with a relaxed walk, then choose a café as your base. This area rewards slow exploration and small discoveries.", "google": "Nakazakicho Osaka vintage shops", "plans": ["plan1"]}, {"name": "Karahori Shopping Street", "lat": 34.675201, "lng": 135.513015, "vibe": "A Showa-retro shopping street where you can browse ceramics, Japanese lifestyle goods, and traditional local shops.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥2,000–¥10,000", "tip": "Look for tableware, small Japanese goods, and nostalgic storefronts. It is ideal for people who like quiet, local shopping.", "google": "Karahori Shopping Street Osaka", "plans": ["plan2"]}, {"name": "Minami-Horie", "lat": 34.670057, "lng": 135.494581, "vibe": "A stylish area known for interior shops, select shops, fashion boutiques, and design-focused stores.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥3,000–¥20,000", "tip": "Best for interior goods, fashion accessories, and design stores. Walk with enough time to browse slowly.", "google": "Minami Horie Osaka shopping", "plans": ["plan3"]}, {"name": "Kita-Horie", "lat": 34.67409, "lng": 135.496109, "vibe": "A refined shopping area with select shops, lifestyle stores, cafés, and a calm urban mood.", "time": "Approx. 2 hours", "budget": "Approx. ¥2,000–¥10,000", "tip": "Pair it with Minami-Horie. It works well for a more mature, less crowded shopping route.", "google": "Kita Horie Osaka shopping", "plans": ["plan3"]}, {"name": "Osaka Nipponbashi / Den Den Town", "lat": 34.660742, "lng": 135.505248, "vibe": "A popular area for anime, games, figures, electronic parts, hobby shops, and subculture shopping.", "time": "Approx. 3–5 hours", "budget": "Approx. ¥3,000–¥30,000", "tip": "Make a wish list first. It is easy to spend more than planned if you like anime, games, or collectibles.", "google": "Nipponbashi Den Den Town Osaka", "plans": ["plan4"]}, {"name": "Semba Center Building", "lat": 34.681102, "lng": 135.503836, "vibe": "A wholesale-style shopping complex where you can find bargain apparel, accessories, fabrics, and lifestyle goods.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥5,000–¥20,000", "tip": "Go with a treasure-hunt mindset. The fun is finding affordable pieces and unexpected items.", "google": "Semba Center Building Osaka", "plans": ["plan5"]}];
+let currentPlan = "all";
+let markers = [];
+const colors = {
+  plan1:"#f59e0b",
+  plan2:"#fb7185",
+  plan3:"#2dd4bf",
+  plan4:"#60a5fa",
+  plan5:"#a78bfa",
+  all:"#ffffff"
+};
+const map = L.map('map', {scrollWheelZoom:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom:19,
+  attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+function selectedPlanObj() {
+  return plans.find(p => p.id === currentPlan);
+}
+function visibleSpots() {
+  if (currentPlan === "all") return allSpots;
+  const p = selectedPlanObj();
+  return p ? p.spots.map(s => { return {...s, plans:[p.id]} }) : allSpots;
+}
+function colorFor(s) {
+  if (currentPlan !== "all") return colors[currentPlan];
+  return colors[s.plans?.[0]] || "#f59e0b";
+}
+function iconFor(s, index) {
+  const color = colorFor(s);
+  return L.divIcon({
+    className:'',
+    html:`<div style="
+      width:28px;height:28px;border-radius:50%;
+      background:${color};
+      color:#111827;
+      border:3px solid white;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:900;
+      box-shadow:0 4px 16px rgba(0,0,0,.45);
+    ">${index+1}</div>`,
+    iconSize:[28,28],
+    iconAnchor:[14,14]
+  });
+}
+function renderMap() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  const bounds = [];
+  visibleSpots().forEach((s, i) => {
+    bounds.push([s.lat, s.lng]);
+    const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.google)}`;
+    const marker = L.marker([s.lat, s.lng], {icon: iconFor(s, i)})
+      .addTo(map)
+      .bindPopup(`
+        <div class="popup-title">${s.name}</div>
+        <div class="popup-meta">
+          ${s.vibe}<br><br>
+          Time: ${s.time}<br>
+          Budget: ${s.budget}<br>
+          <span style="display:block;margin-top:6px;"><b>Shopping tip:</b> ${s.tip}</span>
+        </div>
+        <a class="popup-link" href="${google}" target="_blank">Open in Google Maps</a>
+      `);
+    markers.push(marker);
+  });
+  if (bounds.length) map.fitBounds(bounds, {padding:[36,36]});
+}
+function renderCards() {
+  const cards = document.getElementById("cards");
+  cards.innerHTML = "";
+  visibleSpots().forEach((s, i) => {
+    const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.google)}`;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="topline">
+        <h3>${i+1}. ${s.name}</h3>
+        <span class="tag">Shopping Area</span>
+      </div>
+      <p class="desc">${s.vibe}</p>
+      <div class="mini">
+        <div><b>Time</b>${s.time}</div>
+        <div><b>Budget</b>${s.budget}</div>
+      </div>
+      <div class="tip"><b>How to enjoy:</b> ${s.tip}</div>
+      <a href="${google}" target="_blank">Open in Google Maps</a>
+    `;
+    cards.appendChild(card);
+  });
+}
+function renderRecommendation() {
+  const title = document.getElementById("recTitle");
+  const time = document.getElementById("recTime");
+  const budget = document.getElementById("recBudget");
+  const text = document.getElementById("recText");
+  const routeBox = document.getElementById("routeBox");
+  routeBox.innerHTML = "";
+
+  if (currentPlan === "all") {
+    title.textContent = "All Sunny Shopping Routes";
+    time.textContent = "5 plans";
+    budget.textContent = "Choose by style";
+    text.textContent = "Use the full map to compare shopping moods: Nakazakicho for retro handmade goods, Karahori for local nostalgia, Horie for design and select shops, Nipponbashi for subculture, and Semba for bargain hunting.";
+    plans.forEach(p => {
+      const div = document.createElement("div");
+      div.textContent = `${p.title}: ${p.subtitle} / ${p.total_time} / ${p.total_budget}`;
+      routeBox.appendChild(div);
+    });
+  } else {
+    const p = selectedPlanObj();
+    title.textContent = `${p.title}: ${p.subtitle}`;
+    time.textContent = p.total_time;
+    budget.textContent = p.total_budget;
+    text.textContent = `${p.mood}. ${p.how}`;
+    p.spots.forEach((s, i) => {
+      const div = document.createElement("div");
+      div.textContent = `${i+1}. ${s.name} → ${s.time} / ${s.budget}`;
+      routeBox.appendChild(div);
+    });
+  }
+}
+function renderAll() {
+  renderMap();
+  renderCards();
+  renderRecommendation();
+}
+document.querySelectorAll("button[data-plan]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button[data-plan]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentPlan = btn.dataset.plan;
+    renderAll();
+  });
+});
+renderAll();
+</script>
+</body>
+</html>
